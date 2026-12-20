@@ -1,0 +1,9 @@
+[project]
+name = "budget-ia"
+version = "0.1.0"
+description = "Gestionnaire de budget personnel : SQLite, ML, statistiques, optimisation linéaire"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scikit-learn", "scipy"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
