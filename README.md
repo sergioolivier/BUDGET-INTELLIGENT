@@ -21,7 +21,7 @@ Variables sur la période restante : x₁ alimentation, x₂ transport, x₃ loi
 
 - Maximiser : w_a·x₁ + w_l·x₃ (confort)
 - Sous : x₁ + x₂ + x₃ + E = budget restant
-- x₁ ∈ [min, max], x₂ ≥ transport fixe, 0 ≤ x₃ ≤ plafond loisirs, E ≥ épargne cible
+- x₁ ∈ [min, max], x₂ = transport fixe, 0 ≤ x₃ ≤ plafond loisirs, E ≥ épargne cible
 
 L'objectif d'épargne est garanti ; le reste du budget maximise le confort.
 

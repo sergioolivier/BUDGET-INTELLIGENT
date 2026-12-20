@@ -6,7 +6,7 @@ x3 (loisirs), E (épargne).
 Maximiser   confort = w_a * x1 + w_l * x3
 Sous        x1 + x2 + x3 + E = budget_restant
             min_alimentation <= x1 <= max_alimentation
-            x2 >= min_transport
+            x2 = min_transport (coût fixe)
             0 <= x3 <= plafond_loisirs
             E >= epargne_cible
 
@@ -22,12 +22,12 @@ def optimize_budget(budget_restant, jours_restants, min_alimentation,
                     poids_loisirs=0.8):
     if jours_restants <= 0:
         raise ValueError("jours_restants doit être > 0")
-    c = [-poids_alimentation, 0, -poids_loisirs, 0]  # on minimise -confort
+    c = [-poids_alimentation, 0, -poids_loisirs, -0.01]  # surplus -> épargne  # on minimise -confort
     A_eq = [[1, 1, 1, 1]]
     b_eq = [budget_restant]
     bounds = [
         (min_alimentation, max_alimentation),
-        (min_transport, None),
+        (min_transport, min_transport),  # coût fixe
         (0, plafond_loisirs),
         (epargne_cible, None),
     ]
