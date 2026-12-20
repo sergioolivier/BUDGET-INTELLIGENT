@@ -1,1 +1,1 @@
-"""Budget IA : gestionnaire de budget personnel (SQLite + ML + optimisation)."""
+# Budget Intelligent : suivi de dépenses en Ariary

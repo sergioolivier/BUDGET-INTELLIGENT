@@ -1,8 +1,8 @@
-"""Brique 2 : classification automatique des libellés (TF-IDF + Naive Bayes).
-
-Démarrage à froid : tant qu'il y a trop peu d'exemples, on utilise des règles
-par mots-clés. Le modèle ML prend le relais ensuite.
-"""
+# Devine la catégorie d'une dépense à partir de son libellé.
+#
+# Un modèle de ML ne marche pas sans exemples. Donc au début (moins de 30
+# dépenses classées), je me contente de mots-clés. Quand il y a assez de
+# données, le modèle prend le relais.
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import make_pipeline
@@ -10,6 +10,7 @@ from sklearn.pipeline import make_pipeline
 MIN_EXEMPLES = 30
 MIN_CLASSES = 2
 
+# Liste à compléter au fur et à mesure selon mes habitudes
 REGLES = {
     "Transport": ["taxi", "bus", "moto", "carburant", "essence", "pousse"],
     "Communication": ["recharge", "credit", "crédit", "tel", "internet", "forfait", "yas", "orange", "airtel"],
@@ -32,9 +33,11 @@ class Classifier:
         self.model = None
 
     def fit(self, libelles, categories):
+        # Pas assez de données : on laisse le modèle vide, predict() utilisera les règles
         if len(libelles) < MIN_EXEMPLES or len(set(categories)) < MIN_CLASSES:
             self.model = None
             return self
+        # TF-IDF transforme le texte en nombres, Naive Bayes choisit la catégorie
         self.model = make_pipeline(
             TfidfVectorizer(lowercase=True, ngram_range=(1, 2)),
             MultinomialNB(alpha=0.5),
@@ -43,7 +46,7 @@ class Classifier:
         return self
 
     def predict(self, libelle):
-        """Retourne (catégorie, confiance entre 0 et 1, méthode)."""
+        """Renvoie (catégorie, confiance entre 0 et 1, méthode utilisée)."""
         if self.model is not None:
             probas = self.model.predict_proba([libelle])[0]
             i = probas.argmax()

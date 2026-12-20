@@ -1,10 +1,7 @@
-"""Interface en ligne de commande.
-
-Exemples :
-    python -m budget_ia add "Déjeuner université" 3500
-    python -m budget_ia dashboard --budget 350000 --epargne 30000
-    python -m budget_ia seed
-"""
+# Interface en ligne de commande. Exemples :
+#   python -m budget_ia add "Déjeuner université" 3500
+#   python -m budget_ia dashboard --budget 350000 --epargne 30000
+#   python -m budget_ia seed
 import argparse
 import random
 from datetime import date, timedelta
@@ -44,7 +41,7 @@ def cmd_dashboard(args):
     daily = db.daily_totals(conn, month)
     cumul = sum(par_cat.values())
 
-    # Historique des mois précédents (totaux mensuels)
+    # Total de chaque mois précédent, utile pour la prédiction
     rows = conn.execute(
         "SELECT substr(date,1,7) AS m, SUM(montant) AS t FROM transactions "
         "WHERE substr(date,1,7) < ? GROUP BY m", (month,)).fetchall()
@@ -63,7 +60,7 @@ def cmd_dashboard(args):
         else:
             print(f"  Dans le budget de {fmt(args.budget)} (marge {fmt(-ecart)})")
 
-    # Alertes Z-score sur les dépenses des 7 derniers jours par catégorie
+    # Alerte si la moyenne des 7 derniers jours est anormale pour une catégorie
     semaine_debut = (today - timedelta(days=6)).isoformat()
     for cat in par_cat:
         hist_j = [v for d, v in db.daily_totals(conn, month, cat).items() if d < semaine_debut]
@@ -97,7 +94,7 @@ def cmd_dashboard(args):
 
 
 def cmd_seed(args):
-    """Génère des données de démonstration réalistes (3 mois)."""
+    """Crée 3 mois de fausses dépenses pour tester le programme."""
     rng = random.Random(42)
     conn = db.connect(args.db)
     modeles = {

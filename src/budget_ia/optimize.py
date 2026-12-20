@@ -1,18 +1,14 @@
-"""Brique 4 : optimisation du budget restant (programmation linéaire, SciPy).
-
-Variables sur la période restante : x1 (alimentation), x2 (transport),
-x3 (loisirs), E (épargne).
-
-Maximiser   confort = w_a * x1 + w_l * x3
-Sous        x1 + x2 + x3 + E = budget_restant
-            min_alimentation <= x1 <= max_alimentation
-            x2 = min_transport (coût fixe)
-            0 <= x3 <= plafond_loisirs
-            E >= epargne_cible
-
-L'objectif d'épargne est donc garanti, et le reste du budget est réparti pour
-maximiser le confort (alimentation au-dessus du minimum + loisirs).
-"""
+# Calcule combien je peux dépenser par jour pour atteindre mon épargne.
+#
+# C'est un problème de programmation linéaire. Sur les jours qui restent :
+#   x1 = alimentation, x2 = transport, x3 = loisirs, E = épargne
+#
+#   on maximise    poids_a * x1 + poids_l * x3     (le confort)
+#   avec           x1 + x2 + x3 + E = budget restant
+#                  min_alimentation <= x1 <= max_alimentation
+#                  x2 = transport fixe
+#                  0 <= x3 <= plafond loisirs
+#                  E >= épargne cible
 from scipy.optimize import linprog
 
 
@@ -22,12 +18,15 @@ def optimize_budget(budget_restant, jours_restants, min_alimentation,
                     poids_loisirs=0.8):
     if jours_restants <= 0:
         raise ValueError("jours_restants doit être > 0")
-    c = [-poids_alimentation, 0, -poids_loisirs, -0.01]  # surplus -> épargne  # on minimise -confort
+
+    # linprog sait seulement minimiser, donc on met un signe moins devant le confort.
+    # Le petit -0.01 sur E sert à ce que le surplus aille dans l'épargne.
+    c = [-poids_alimentation, 0, -poids_loisirs, -0.01]
     A_eq = [[1, 1, 1, 1]]
     b_eq = [budget_restant]
     bounds = [
         (min_alimentation, max_alimentation),
-        (min_transport, min_transport),  # coût fixe
+        (min_transport, min_transport),  # le transport est un coût fixe
         (0, plafond_loisirs),
         (epargne_cible, None),
     ]

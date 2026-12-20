@@ -1,7 +1,9 @@
-"""Brique 1 : stockage SQLite et requêtes SQL."""
+# Tout ce qui touche à la base SQLite.
 import sqlite3
 from datetime import date
 
+# Une seule table suffit : une ligne = une dépense.
+# categorie peut être vide, on la remplit après avec le classifieur.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS transactions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -15,7 +17,7 @@ CREATE TABLE IF NOT EXISTS transactions (
 
 def connect(path="budget.db"):
     conn = sqlite3.connect(path)
-    conn.row_factory = sqlite3.Row
+    conn.row_factory = sqlite3.Row  # pour lire les colonnes par leur nom
     conn.execute(SCHEMA)
     return conn
 
@@ -31,7 +33,7 @@ def add_transaction(conn, libelle, montant, categorie=None, jour=None):
 
 
 def total_by_category(conn, month):
-    """Total par catégorie pour un mois 'YYYY-MM'."""
+    """Total dépensé par catégorie pour un mois (format 'YYYY-MM')."""
     rows = conn.execute(
         "SELECT categorie, SUM(montant) AS total FROM transactions "
         "WHERE substr(date, 1, 7) = ? GROUP BY categorie ORDER BY total DESC",
@@ -41,7 +43,7 @@ def total_by_category(conn, month):
 
 
 def total_by_weekday(conn):
-    """Total par jour de semaine (0 = dimanche en SQLite strftime %w)."""
+    """Total par jour de la semaine. Attention : en SQLite, 0 = dimanche."""
     rows = conn.execute(
         "SELECT strftime('%w', date) AS jour, SUM(montant) AS total "
         "FROM transactions GROUP BY jour ORDER BY jour"
@@ -50,7 +52,7 @@ def total_by_weekday(conn):
 
 
 def daily_totals(conn, month, categorie=None):
-    """Totaux journaliers {date: total} pour un mois."""
+    """Ce qui a été dépensé chaque jour du mois, éventuellement pour une seule catégorie."""
     sql = ("SELECT date, SUM(montant) AS total FROM transactions "
            "WHERE substr(date, 1, 7) = ?")
     params = [month]
@@ -62,7 +64,7 @@ def daily_totals(conn, month, categorie=None):
 
 
 def labeled_transactions(conn):
-    """Libellés déjà catégorisés (jeu d'entraînement du classifieur)."""
+    """Les dépenses déjà classées : c'est avec elles que le modèle apprend."""
     rows = conn.execute(
         "SELECT libelle, categorie FROM transactions WHERE categorie IS NOT NULL"
     ).fetchall()
