@@ -1,4 +1,4 @@
-# Budget IA
+# Budget Intelligent
 
 Un petit outil en ligne de commande pour suivre mes dépenses en Ariary et ne pas être surpris en fin de mois.
 
@@ -73,8 +73,8 @@ Le surplus éventuel va automatiquement dans l'épargne. Si les minimums vitaux 
 ## Installation
 
 ```bash
-git clone https://github.com/sergioolivier/budget-ia.git
-cd budget-ia
+git clone https://github.com/sergioolivier/budget-intelligent.git
+cd budget-intelligent
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -103,7 +103,7 @@ Les tests couvrent la base de données, le classifieur, la projection, le Z-scor
 ## Structure du projet
 
 ```
-budget-ia/
+budget-intelligent/
   src/budget_ia/
     db.py
     classifier.py
